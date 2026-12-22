@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一元一次方程式 錯題訂正與步驟導引系統｜七年級數學</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+            math: ['"Times New Roman"', '"Cambria Math"', '"Noto Sans TC"', 'serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0f766e',
+              DEFAULT: '#0d9488',
+              light: '#ccfbf1',
+              soft: '#f0fdfa',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自訂數學排版樣式 */
+    .math-expr {
+      font-family: "Times New Roman", "Cambria Math", "Noto Sans TC", serif;
+      font-size: 1.45rem;
+      line-height: 1.9;
+      letter-spacing: 0.02em;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    @media (min-width: 640px) {
+      .math-expr {
+        font-size: 1.68rem;
+      }
+    }
+    .math-var {
+      font-style: italic;
+      font-weight: 700;
+      padding: 0 1px;
+    }
+    .math-op {
+      font-weight: 700;
+      padding: 0 2px;
+      color: #334155;
+    }
+    .math-eq {
+      font-weight: 800;
+      padding: 0 6px;
+      color: #0f172a;
+    }
+    /* 直式分數 CSS */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.88em;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 1.8px solid #1e293b;
+      padding: 0 5px 2px 5px;
+      text-align: center;
+      min-width: 1.3em;
+    }
+    .frac .den {
+      padding: 2px 5px 0 5px;
+      text-align: center;
+      min-width: 1.3em;
+    }
+    .bracket {
+      font-weight: 500;
+      color: #475569;
+    }
+    /* 易錯提示框 */
+    .mistake-box {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-left: 5px solid #f59e0b;
+      border-radius: 1rem;
+      padding: 0.85rem 1rem;
+      color: #92400e;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    /* 視覺化步驟卡片 */
+    .step-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 1rem;
+      padding: 0.9rem 1rem;
+      transition: all 0.25s ease;
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .step-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f766e;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      margin-bottom: 0.48rem;
+    }
+    .step-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: 9999px;
+      background: #0d9488;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    /* 步驟數學容器：支援動態 SVG 分配律箭頭覆蓋層 */
+    .step-math-wrap {
+      position: relative;
+      padding-top: 4px;
+      overflow-x: auto;
+    }
+    .step-math {
+      position: relative;
+      z-index: 1;
+      font-family: "Times New Roman", "Cambria Math", "Noto Sans TC", serif;
+      font-size: 1.24rem;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      gap: 0.24rem;
+      padding: 0.2rem 0.1rem;
+    }
+    .step-math.has-dist {
+      padding-top: 34px; /* 預留上方動態 SVG 弧形箭頭空間 */
+    }
+    .dist-svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
+    }
+    .dist-src {
+      color: #0f766e;
+      font-weight: 800;
+      padding: 0 3px;
+      border-radius: 4px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+    }
+    .dist-target {
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+    /* 變號或展開結果的醒目標記 */
+    .sign-flip {
+      display: inline-block;
+      padding: 0 4px;
+      border-radius: 0.35rem;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 800;
+      border: 1px solid #fcd34d;
+    }
+    .move-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.12rem;
+      padding: 0.04rem 0.38rem;
+      border-radius: 0.4rem;
+      font-size: 0.96em;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+    .move-chip.neg {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+    .move-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.15rem;
+      font-size: 0.76rem;
+      font-family: "Inter", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 0.14rem 0.55rem;
+      border-radius: 9999px;
+      margin-left: 0.45rem;
+      white-space: nowrap;
+    }
+    /* 直式同除分數 */
+    .div-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.15;
+    }
+    .div-frac .num {
+      border-bottom: 2px solid #0f766e;
+      padding: 0 8px 2px 8px;
+      font-weight: 600;
+    }
+    .div-frac .den {
+      padding: 2px 8px 0 8px;
+      color: #e11d48;
+      font-weight: 800;
+      font-size: 0.92em;
+    }
+    /* 上方標示 ×LCM 標籤 */
+    .lcm-term {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      vertical-align: bottom;
+      margin: 0 3px;
+    }
+    .lcm-badge {
+      font-family: "Inter", "Noto Sans TC", sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #0f766e;
+      background: #ccfbf1;
+      border: 1px solid #5eead4;
+      border-radius: 0.35rem;
+      padding: 0 5px;
+      line-height: 1.35;
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+    .lcm-badge.warn {
+      color: #b45309;
+      background: #fef3c7;
+      border-color: #fcd34d;
+    }
+    /* 淺綠色答案框（支援整數與直式分數） */
+    .ans-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 0.22rem 0.68rem;
+      border-radius: 0.6rem;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+      border: 1.5px solid #86efac;
+      vertical-align: middle;
+    }
+    .ans-pill .frac .num {
+      border-bottom-color: #166534;
+      padding: 0 6px 2px 6px;
+    }
+    .ans-pill .frac .den {
+      padding: 2px 6px 0 6px;
+    }
+    /* 隱藏捲軸但可橫滑 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 頂部固定導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+          數
+        </div>
+        <div class="truncate">
+          <div class="text-sm sm:text-base font-extrabold text-slate-900 truncate">一元一次方程式 錯題訂正與導引系統</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">七年級上學期 · 共 22 題 · 滿分 100 分</div>
+        </div>
+      </div>
+
+      <!-- 階段指示燈 -->
+      <div class="flex items-center gap-1.5 text-xs font-bold shrink-0">
+        <span id="nav-pill-1" class="px-2.5 py-1 rounded-full bg-teal-700 text-white transition">1. 勾錯題</span>
+        <span class="text-slate-300">›</span>
+        <span id="nav-pill-2" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-400 transition">2. 結算</span>
+        <span class="text-slate-300">›</span>
+        <span id="nav-pill-3" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-400 transition">3. 訂正</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 階段一：勾選錯題與輸入基本資料 ==================== -->
+    <section id="stage-select" class="space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">先填寫資料，再點選你「寫錯的題號」</h1>
+        <p class="mt-1.5 text-sm text-slate-500">
+          點一下題號按鈕變成<span class="text-orange-600 font-bold">紅橘色</span>，代表這題寫錯了需要訂正。系統會自動結算你的得分與失分。
+        </p>
+
+        <div class="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div>
+            <label for="input-class" class="block text-xs font-bold text-slate-600 mb-1">班級</label>
+            <input id="input-class" type="text" placeholder="如：701" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:bg-white focus:border-teal-600" />
+          </div>
+          <div>
+            <label for="input-seat" class="block text-xs font-bold text-slate-600 mb-1">座號</label>
+            <input id="input-seat" type="text" placeholder="如：12" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:bg-white focus:border-teal-600" />
+          </div>
+          <div>
+            <label for="input-name" class="block text-xs font-bold text-slate-600 mb-1">姓名</label>
+            <input id="input-name" type="text" placeholder="王小明" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:bg-white focus:border-teal-600" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 即時分數統計與快捷按鈕 -->
+      <div class="bg-gradient-to-r from-teal-700 to-teal-600 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div>
+            <div class="text-xs text-teal-100 font-medium">目前勾選錯誤</div>
+            <div class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              <span id="live-wrong-count">0</span> <span class="text-sm font-semibold text-teal-200">題</span>
+            </div>
+          </div>
+          <div class="w-px h-10 bg-white/25"></div>
+          <div>
+            <div class="text-xs text-teal-100 font-medium">失分</div>
+            <div class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              −<span id="live-lost">0</span> <span class="text-sm font-semibold text-teal-200">分</span>
+            </div>
+          </div>
+          <div class="w-px h-10 bg-white/25"></div>
+          <div>
+            <div class="text-xs text-teal-100 font-medium">預估得分</div>
+            <div class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              <span id="live-score">100</span> <span class="text-sm font-semibold text-teal-200">/ 100</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-wrong" type="button" class="px-3.5 py-2.5 text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl transition cursor-pointer">
+            全不選（滿分）
+          </button>
+          <button id="btn-clear-all" type="button" class="px-3.5 py-2.5 text-xs sm:text-sm font-bold bg-white text-teal-800 hover:bg-teal-50 rounded-xl transition cursor-pointer">
+            全部清空
+          </button>
+        </div>
+      </div>
+
+      <!-- 三大題題號網格容器 -->
+      <div id="selector-grid-container" class="space-y-5"></div>
+
+      <!-- 底部主按鈕 -->
+      <div class="pt-2 pb-6">
+        <button id="btn-to-summary" type="button" class="w-full py-4 px-6 text-base sm:text-lg font-extrabold text-white bg-orange-500 hover:bg-orange-600 active:scale-[0.99] shadow-lg shadow-orange-200 rounded-2xl transition cursor-pointer flex items-center justify-center gap-2">
+          <span>結算並開始訂正</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 階段二：成績摘要卡 ==================== -->
+    <section id="stage-summary" class="hidden space-y-6">
+      <div id="summary-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-5"></div>
+    </section>
+
+    <!-- ==================== 階段三：逐題一步一步導引訂正 ==================== -->
+    <section id="stage-guide" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm sm:text-base font-extrabold text-slate-900">
+            正在訂正第 <span id="guide-current-idx" class="text-teal-700">1</span> / <span id="guide-total-count">1</span> 題
+          </div>
+          <div class="flex items-center gap-2 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
+              已完成 <span id="guide-done-count">0</span> / <span id="guide-done-total">0</span>
+            </span>
+            <button id="btn-back-to-summary" type="button" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+              回成績單
+            </button>
+          </div>
+        </div>
+
+        <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div id="guide-progress-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div id="guide-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- 當前題目訂正主卡片 -->
+      <div id="guide-card" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 space-y-5"></div>
+
+      <!-- 全部訂正完成總結卡 -->
+      <div id="guide-complete-card" class="hidden bg-gradient-to-br from-teal-700 to-emerald-600 text-white rounded-3xl p-6 sm:p-8 shadow-lg text-center space-y-4">
+        <div class="text-5xl">🎉</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold">全部錯題訂正完成！</h2>
+        <p id="complete-student-info" class="text-teal-50 text-sm sm:text-base font-medium"></p>
+        <div class="inline-flex items-center gap-6 bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-6 py-4">
+          <div>
+            <div class="text-xs text-teal-100">原測驗得分</div>
+            <div class="text-3xl font-extrabold"><span id="complete-score">0</span> <span class="text-sm font-semibold">/ 100</span></div>
+          </div>
+          <div class="w-px h-10 bg-white/25"></div>
+          <div>
+            <div class="text-xs text-teal-100">完成訂正</div>
+            <div class="text-3xl font-extrabold"><span id="complete-fixed-count">0</span> <span class="text-sm font-semibold">題</span></div>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-teal-50">可以把這個畫面截圖交給老師喔！</p>
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <button id="btn-review-again" type="button" class="px-5 py-2.5 text-sm font-bold bg-white/20 hover:bg-white/30 border border-white/30 rounded-xl transition cursor-pointer">
+            再次檢視錯題
+          </button>
+          <button id="btn-restart-all" type="button" class="px-5 py-2.5 text-sm font-bold bg-white text-teal-800 hover:bg-teal-50 rounded-xl transition cursor-pointer">
+            重新勾選錯題
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 輕量提示框 (Toast) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl"></div>
+
+  <script>
+    /**
+     * 數學排版 Helper 函式
+     */
+    const frac = (num, den) => `
+      <span class="frac">
+        <span class="num">${num}</span>
+        <span class="den">${den}</span>
+      </span>
+    `;
+    const v = (ch = 'x') => `<span class="math-var">${ch}</span>`;
+    const op = (sym) => `<span class="math-op">${sym}</span>`;
+    const eq = () => `<span class="math-eq">=</span>`;
+
+    // 分數方程式每一項上方標示 ×LCM
+    const lcmItem = (lcm, expr, isWarn = false) => `
+      <span class="lcm-term">
+        <span class="lcm-badge ${isWarn ? 'warn' : ''}">× ${lcm}</span>
+        <span>${expr}</span>
+      </span>
+    `;
+
+    // 兩邊同除的直式分數（分母紅色醒目標示）
+    const divFracHtml = (num, den) => `
+      <span class="div-frac"><span class="num">${num}</span><span class="den">${den}</span></span>
+    `;
+
+    // 分配律動態 SVG 標記 Helper
+    const dSrc = (id, text) => `<span class="dist-src" data-dist-src="${id}">${text}</span>`;
+    const dTgt = (id, text) => `<span class="dist-target" data-dist-target="${id}">${text}</span>`;
+
+    /**
+     * 精準繪製動態 SVG 分配律弧形箭頭
+     * 使用 getBoundingClientRect() 動態計算起點 data-dist-src 到每個終點 data-dist-target 正上方的座標
+     */
+    function drawDistArrows(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('.step-math-wrap').forEach(wrap => {
+        const oldSvg = wrap.querySelector('.dist-svg-layer');
+        if (oldSvg) oldSvg.remove();
+
+        const srcs = wrap.querySelectorAll('[data-dist-src]');
+        if (srcs.length === 0) return;
+
+        const mathEl = wrap.querySelector('.step-math');
+        if (mathEl) mathEl.classList.add('has-dist');
+
+        const wrapRect = wrap.getBoundingClientRect();
+        if (wrapRect.width === 0) return;
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.classList.add('dist-svg-layer');
+        svg.setAttribute('width', wrap.scrollWidth);
+        svg.setAttribute('height', wrap.scrollHeight);
+
+        const defs = document.createElementNS(svgNS, 'defs');
+        const colors = ['#0d9488', '#e11d48'];
+        colors.forEach((col, i) => {
+          const marker = document.createElementNS(svgNS, 'marker');
+          marker.setAttribute('id', `dist-arrow-head-${i}`);
+          marker.setAttribute('viewBox', '0 0 8 8');
+          marker.setAttribute('refX', '6');
+          marker.setAttribute('refY', '4');
+          marker.setAttribute('markerWidth', '5.5');
+          marker.setAttribute('markerHeight', '5.5');
+          marker.setAttribute('orient', 'auto');
+          const path = document.createElementNS(svgNS, 'path');
+          path.setAttribute('d', 'M 0 1 L 7 4 L 0 7 z');
+          path.setAttribute('fill', col);
+          marker.appendChild(path);
+          defs.appendChild(marker);
+        });
+        svg.appendChild(defs);
+
+        const scrollLeft = wrap.scrollLeft || 0;
+        const scrollTop = wrap.scrollTop || 0;
+
+        srcs.forEach((srcEl, sIdx) => {
+          const id = srcEl.getAttribute('data-dist-src');
+          const targets = wrap.querySelectorAll(`[data-dist-target="${id}"]`);
+          if (targets.length === 0) return;
+
+          const sRect = srcEl.getBoundingClientRect();
+          const x1 = sRect.left - wrapRect.left + scrollLeft + sRect.width / 2;
+          const y1 = sRect.top - wrapRect.top + scrollTop - 2;
+          const colorIdx = sIdx % 2;
+          const strokeColor = colors[colorIdx];
+
+          targets.forEach((tEl, tIdx) => {
+            const tRect = tEl.getBoundingClientRect();
+            const x2 = tRect.left - wrapRect.left + scrollLeft + tRect.width / 2;
+            const y2 = tRect.top - wrapRect.top + scrollTop - 4;
+            const midX = (x1 + x2) / 2;
+            const arcHeight = 18 + tIdx * 13;
+            const ctrlY = Math.min(y1, y2) - arcHeight;
+
+            const path = document.createElementNS(svgNS, 'path');
+            path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+            path.setAttribute('stroke', strokeColor);
+            path.setAttribute('stroke-width', '1.9');
+            path.setAttribute('fill', 'none');
+            path.setAttribute('marker-end', `url(#dist-arrow-head-${colorIdx})`);
+            svg.appendChild(path);
+          });
+        });
+
+        wrap.appendChild(svg);
+      });
+    }
+
+    /**
+     * 三大題設定
+     */
+    const SECTIONS = [
+      { id: 'sec1', title: '一、基礎一元一次方程式', subtitle: '每題 4 分，共 10 題（40 分）', points: 4 },
+      { id: 'sec2', title: '二、含括號的一元一次方程式', subtitle: '每題 5 分，共 8 題（40 分）', points: 5 },
+      { id: 'sec3', title: '三、含分數的一元一次方程式', subtitle: '每題 5 分，共 4 題（20 分）', points: 5 }
+    ];
+
+    /**
+     * 完整 22 題題庫與一步一步導引步驟
+     * 嚴格遵守：
+     * 1. 所有分數皆為直式分數（包含最後一步答案框）
+     * 2. x 一律放左邊、數字一律放右邊、原位項先寫
+     * 3. 「移項列式」與「合併同類項」拆成兩個獨立步驟（禁用 ⇒ 箭頭）
+     * 4. 雙層括號（2-5～2-8）由內而外先拆小括號並逐層化簡
+     * 5. 分數型方程式（3-1～3-4）每一項上方皆標示 ×LCM
+     */
+    const QUESTIONS = [
+      // 一、基礎一元一次方程式（每題 4 分，共 40 分）
+      {
+        id: '1-1', label: '一(1)', section: 'sec1', num: 1, points: 4,
+        html: `${v()} ${op('−')} 12 ${eq()} ${op('−')}3`,
+        answers: ['9'], displayAnswer: '9',
+        mistake: '移項時忘記變號，容易把 −12 直接丟到右邊寫成 −3 − 12 = −15。',
+        steps: [
+          { title: '準備移項（常數移到右邊）', html: `${v()} <span class="move-chip neg">−12</span> ${eq()} −3 <span class="move-arrow">↷ −12變+12</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `${v()} ${eq()} −3 <span class="move-chip">+12</span>` },
+          { title: '合併計算', html: `${v()} ${eq()} <span class="ans-pill">9</span>` }
+        ]
+      },
+      {
+        id: '1-2', label: '一(2)', section: 'sec1', num: 2, points: 4,
+        html: `${v()} ${op('+')} 4 ${eq()} ${op('−')}5`,
+        answers: ['-9'], displayAnswer: '-9',
+        mistake: '負數減負數容易算錯符號，−5 再減 4 應該往左更小，是 −9 而不是 −1。',
+        steps: [
+          { title: '準備移項（常數移到右邊）', html: `${v()} <span class="move-chip">+4</span> ${eq()} −5 <span class="move-arrow">↷ +4變−4</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `${v()} ${eq()} −5 <span class="move-chip neg">−4</span>` },
+          { title: '合併計算', html: `${v()} ${eq()} <span class="ans-pill">−9</span>` }
+        ]
+      },
+      {
+        id: '1-3', label: '一(3)', section: 'sec1', num: 3, points: 4,
+        html: `${frac('1', '2')}${v()} ${eq()} ${op('−')}3`,
+        answers: ['-6'], displayAnswer: '-6',
+        mistake: '誤把係數 1/2 當成除以 2，錯把 −3 除以 2 變成 −3/2；正確應是「兩邊同乘以 2」。',
+        steps: [
+          { title: '兩邊同乘以 2 消去分母', html: `${lcmItem(2, `${frac('1','2')}${v()}`)} ${eq()} ${lcmItem(2, '−3', true)}` },
+          { title: '計算結果', html: `${v()} ${eq()} <span class="ans-pill">−6</span>` }
+        ]
+      },
+      {
+        id: '1-4', label: '一(4)', section: 'sec1', num: 4, points: 4,
+        html: `${op('−')}5${v()} ${eq()} ${op('−')}20`,
+        answers: ['4'], displayAnswer: '4',
+        mistake: '同除負數 −5 時，忘記「負負得正」，誤答為 −4。',
+        steps: [
+          { title: '等號兩邊同除以 −5', html: `${divFracHtml(`−5${v()}`, '−5')} ${eq()} ${divFracHtml('−20', '−5')}` },
+          { title: '約分求解（負負得正）', html: `${v()} ${eq()} <span class="ans-pill">4</span>` }
+        ]
+      },
+      {
+        id: '1-5', label: '一(5)', section: 'sec1', num: 5, points: 4,
+        html: `3${v()} ${op('+')} 5 ${eq()} 65`,
+        answers: ['20'], displayAnswer: '20',
+        mistake: '順序搞反！要先移項加減（處理 +5），最後才同除係數 3。',
+        steps: [
+          { title: '準備移項（常數移到右邊）', html: `3${v()} <span class="move-chip">+5</span> ${eq()} 65 <span class="move-arrow">↷ +5變−5</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `3${v()} ${eq()} 65 <span class="move-chip neg">−5</span>` },
+          { title: '合併同類項', html: `3${v()} ${eq()} 60` },
+          { title: '等號兩邊同除以 3', html: `${divFracHtml(`3${v()}`, '3')} ${eq()} ${divFracHtml('60', '3')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">20</span>` }
+        ]
+      },
+      {
+        id: '1-6', label: '一(6)', section: 'sec1', num: 6, points: 4,
+        html: `700 ${op('−')} 2${v()} ${eq()} 300`,
+        answers: ['200'], displayAnswer: '200',
+        mistake: '移走 700 後，忘記 −2x 前面的「負號」要保留，且最後兩邊同除的是 −2。',
+        steps: [
+          { title: '準備移項（常數移到右邊）', html: `<span class="move-chip">700</span> − 2${v()} ${eq()} 300 <span class="move-arrow">↷ 700變−700</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−2${v()} ${eq()} 300 <span class="move-chip neg">−700</span>` },
+          { title: '合併同類項', html: `−2${v()} ${eq()} −400` },
+          { title: '等號兩邊同除以 −2', html: `${divFracHtml(`−2${v()}`, '−2')} ${eq()} ${divFracHtml('−400', '−2')}` },
+          { title: '約分求解（負負得正）', html: `${v()} ${eq()} <span class="ans-pill">200</span>` }
+        ]
+      },
+      {
+        id: '1-7', label: '一(7)', section: 'sec1', num: 7, points: 4,
+        html: `5${v()} ${op('−')} 33 ${eq()} 2${v()} ${op('+')} 9`,
+        answers: ['14'], displayAnswer: '14',
+        mistake: '兩邊同時移項時，容易漏變其中一項的符號（例如 2x 移到左邊忘記變 −2x）。',
+        steps: [
+          { title: '準備移項（x 移左、數字移右）', html: `5${v()} <span class="move-chip neg">−33</span> ${eq()} <span class="move-chip">2${v()}</span> + 9 <span class="move-arrow">↶ 2x變−2x ｜ ↷ −33變+33</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `5${v()} <span class="move-chip neg">−2${v()}</span> ${eq()} 9 <span class="move-chip">+33</span>` },
+          { title: '合併同類項', html: `3${v()} ${eq()} 42` },
+          { title: '等號兩邊同除以 3', html: `${divFracHtml(`3${v()}`, '3')} ${eq()} ${divFracHtml('42', '3')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">14</span>` }
+        ]
+      },
+      {
+        id: '1-8', label: '一(8)', section: 'sec1', num: 8, points: 4,
+        html: `${op('−')}6${v()} ${op('+')} 10 ${eq()} 2${v()} ${op('−')} 6`,
+        answers: ['2'], displayAnswer: '2',
+        mistake: 'x 一律移到左邊時係數會是負數（−8x），最後兩邊同除以 −8 時要記得「負負得正」。',
+        steps: [
+          { title: '準備移項（x 移左、數字移右）', html: `−6${v()} <span class="move-chip">+10</span> ${eq()} <span class="move-chip">2${v()}</span> − 6 <span class="move-arrow">↶ 2x變−2x ｜ ↷ +10變−10</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−6${v()} <span class="move-chip neg">−2${v()}</span> ${eq()} −6 <span class="move-chip neg">−10</span>` },
+          { title: '合併同類項', html: `−8${v()} ${eq()} −16` },
+          { title: '等號兩邊同除以 −8', html: `${divFracHtml(`−8${v()}`, '−8')} ${eq()} ${divFracHtml('−16', '−8')}` },
+          { title: '約分求解（負負得正）', html: `${v()} ${eq()} <span class="ans-pill">2</span>` }
+        ]
+      },
+      {
+        id: '1-9', label: '一(9)', section: 'sec1', num: 9, points: 4,
+        html: `3 ${op('−')} 5${v()} ${eq()} 7 ${op('−')} 8${v()}`,
+        answers: ['4/3'], displayAnswer: '4/3',
+        mistake: '答案是分數 4/3，最容易錯在最後一步「同除 3」寫反成 3/4！記得除以 x 前面的係數 3。',
+        steps: [
+          { title: '準備移項（x 移左、數字移右）', html: `<span class="move-chip">3</span> − 5${v()} ${eq()} 7 <span class="move-chip neg">−8${v()}</span> <span class="move-arrow">↶ −8x變+8x ｜ ↷ 3變−3</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−5${v()} <span class="move-chip">+8${v()}</span> ${eq()} 7 <span class="move-chip neg">−3</span>` },
+          { title: '合併同類項', html: `3${v()} ${eq()} 4` },
+          { title: '等號兩邊同除以 3', html: `${divFracHtml(`3${v()}`, '3')} ${eq()} ${divFracHtml('4', '3')}` },
+          { title: '求解答案', html: `${v()} ${eq()} <span class="ans-pill">${frac('4', '3')}</span>` }
+        ]
+      },
+      {
+        id: '1-10', label: '一(10)', section: 'sec1', num: 10, points: 4,
+        html: `${op('−')}9 ${op('−')} 3${v()} ${eq()} 2${v()} ${op('+')} 6`,
+        answers: ['-3'], displayAnswer: '-3',
+        mistake: '整理負數時容易看錯：−3x − 2x = −5x，右邊 6 + 9 = 15。',
+        steps: [
+          { title: '準備移項（x 移左、數字移右）', html: `<span class="move-chip neg">−9</span> − 3${v()} ${eq()} <span class="move-chip">2${v()}</span> + 6 <span class="move-arrow">↶ 2x變−2x ｜ ↷ −9變+9</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−3${v()} <span class="move-chip neg">−2${v()}</span> ${eq()} 6 <span class="move-chip">+9</span>` },
+          { title: '合併同類項', html: `−5${v()} ${eq()} 15` },
+          { title: '等號兩邊同除以 −5', html: `${divFracHtml(`−5${v()}`, '−5')} ${eq()} ${divFracHtml('15', '−5')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">−3</span>` }
+        ]
+      },
+
+      // 二、含括號的一元一次方程式（每題 5 分，共 40 分）
+      {
+        id: '2-1', label: '二(1)', section: 'sec2', num: 1, points: 5,
+        html: `${op('−')}( 5 ${op('+')} ${v()} ) ${eq()} 3 ${op('−')} 2${v()}`,
+        answers: ['8'], displayAnswer: '8',
+        mistake: '括號前有負號「−」，去括號時裡面每一項都要變號！容易只變 5 卻漏變 +x。',
+        steps: [
+          { title: '分配律標示箭頭', html: `${dSrc('a', '−')}( ${dTgt('a', '5')} ${dTgt('a', `+ ${v()}`)} ) ${eq()} 3 − 2${v()}` },
+          { title: '展開去括號（注意變號）', html: `<span class="sign-flip">−5</span> <span class="sign-flip">− ${v()}</span> ${eq()} 3 − 2${v()}` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−${v()} <span class="move-chip">+2${v()}</span> ${eq()} 3 <span class="move-chip">+5</span> <span class="move-arrow">↶ −2x變+2x ｜ ↷ −5變+5</span>` },
+          { title: '合併同類項', html: `${v()} ${eq()} <span class="ans-pill">8</span>` }
+        ]
+      },
+      {
+        id: '2-2', label: '二(2)', section: 'sec2', num: 2, points: 5,
+        html: `3( ${v()} ${op('+')} 11 ) ${eq()} 2( 5${v()} ${op('−')} 1 )`,
+        answers: ['5'], displayAnswer: '5',
+        mistake: '分配律常漏乘第二項常數！例如把 3(x + 11) 誤寫成 3x + 11。',
+        steps: [
+          { title: '分配律標示箭頭', html: `${dSrc('a', '3')}( ${dTgt('a', v())} ${dTgt('a', '+ 11')} ) ${eq()} ${dSrc('b', '2')}( ${dTgt('b', `5${v()}`)} ${dTgt('b', '− 1')} )` },
+          { title: '展開去括號（每項都要乘）', html: `3${v()} <span class="sign-flip">+ 33</span> ${eq()} 10${v()} <span class="sign-flip">− 2</span>` },
+          { title: '移項列式（x 放左、數字放右）', html: `3${v()} <span class="move-chip neg">−10${v()}</span> ${eq()} −2 <span class="move-chip neg">−33</span> <span class="move-arrow">↶ 10x變−10x ｜ ↷ +33變−33</span>` },
+          { title: '合併同類項', html: `−7${v()} ${eq()} −35` },
+          { title: '等號兩邊同除以 −7', html: `${divFracHtml(`−7${v()}`, '−7')} ${eq()} ${divFracHtml('−35', '−7')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">5</span>` }
+        ]
+      },
+      {
+        id: '2-3', label: '二(3)', section: 'sec2', num: 3, points: 5,
+        html: `6( ${v()} ${op('+')} 6 ) ${eq()} 7( 8 ${op('−')} 2${v()} )`,
+        answers: ['1'], displayAnswer: '1',
+        mistake: '右邊 7 乘以 −2x 是 −14x，移到左邊要變成 +14x。',
+        steps: [
+          { title: '分配律標示箭頭', html: `${dSrc('a', '6')}( ${dTgt('a', v())} ${dTgt('a', '+ 6')} ) ${eq()} ${dSrc('b', '7')}( ${dTgt('b', '8')} ${dTgt('b', `− 2${v()}`)} )` },
+          { title: '展開去括號', html: `6${v()} <span class="sign-flip">+ 36</span> ${eq()} 56 <span class="sign-flip">− 14${v()}</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `6${v()} <span class="move-chip">+14${v()}</span> ${eq()} 56 <span class="move-chip neg">−36</span> <span class="move-arrow">↶ −14x變+14x ｜ ↷ +36變−36</span>` },
+          { title: '合併同類項', html: `20${v()} ${eq()} 20` },
+          { title: '等號兩邊同除以 20', html: `${divFracHtml(`20${v()}`, '20')} ${eq()} ${divFracHtml('20', '20')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">1</span>` }
+        ]
+      },
+      {
+        id: '2-4', label: '二(4)', section: 'sec2', num: 4, points: 5,
+        html: `3( ${v()} ${op('+')} 3 ) ${op('−')} 8 ${eq()} ${op('−')}4( ${v()} ${op('−')} 2 )`,
+        answers: ['1'], displayAnswer: '1',
+        mistake: '右邊 −4 乘以 −2 是「+8」，負負得正最容易忘記！',
+        steps: [
+          { title: '分配律標示箭頭', html: `${dSrc('a', '3')}( ${dTgt('a', v())} ${dTgt('a', '+ 3')} ) − 8 ${eq()} ${dSrc('b', '−4')}( ${dTgt('b', v())} ${dTgt('b', '− 2')} )` },
+          { title: '展開去括號（注意右邊負負得正）', html: `3${v()} + 9 − 8 ${eq()} −4${v()} <span class="sign-flip">+ 8</span>` },
+          { title: '左邊同側合併化簡', html: `3${v()} + 1 ${eq()} −4${v()} + 8` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `3${v()} <span class="move-chip">+4${v()}</span> ${eq()} 8 <span class="move-chip neg">−1</span> <span class="move-arrow">↶ −4x變+4x ｜ ↷ +1變−1</span>` },
+          { title: '合併同類項', html: `7${v()} ${eq()} 7` },
+          { title: '等號兩邊同除以 7', html: `${divFracHtml(`7${v()}`, '7')} ${eq()} ${divFracHtml('7', '7')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">1</span>` }
+        ]
+      },
+      {
+        id: '2-5', label: '二(5)', section: 'sec2', num: 5, points: 5,
+        html: `${op('−')}5${v()} ${eq()} 3<span class="bracket">〔</span>${v()} ${op('−')} 2( ${v()} ${op('+')} 1 )<span class="bracket">〕</span>`,
+        answers: ['3'], displayAnswer: '3',
+        mistake: '記得由內而外先拆小括號，每一層都要注意負負得正變號，不要漏乘！',
+        steps: [
+          { title: '標示小括號分配律箭頭', html: `−5${v()} ${eq()} 3<span class="bracket">〔</span> ${v()} ${dSrc('a', '−2')}( ${dTgt('a', v())} ${dTgt('a', '+ 1')} ) <span class="bracket">〕</span>` },
+          { title: '拆小括號（注意變號）', html: `−5${v()} ${eq()} 3<span class="bracket">〔</span> ${v()} <span class="sign-flip">− 2${v()}</span> <span class="sign-flip">− 2</span> <span class="bracket">〕</span>` },
+          { title: '化簡中括號裡面（合併同類項）', html: `−5${v()} ${eq()} 3<span class="bracket">〔</span> −${v()} − 2 <span class="bracket">〕</span>` },
+          { title: '標示中括號分配律箭頭', html: `−5${v()} ${eq()} ${dSrc('b', '3')}<span class="bracket">〔</span> ${dTgt('b', `−${v()}`)} ${dTgt('b', '− 2')} <span class="bracket">〕</span>` },
+          { title: '拆中括號（每項都要乘）', html: `−5${v()} ${eq()} <span class="sign-flip">−3${v()}</span> <span class="sign-flip">− 6</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−5${v()} <span class="move-chip">+3${v()}</span> ${eq()} −6 <span class="move-arrow">↶ −3x變+3x</span>` },
+          { title: '合併同類項', html: `−2${v()} ${eq()} −6` },
+          { title: '等號兩邊同除以 −2', html: `${divFracHtml(`−2${v()}`, '−2')} ${eq()} ${divFracHtml('−6', '−2')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">3</span>` }
+        ]
+      },
+      {
+        id: '2-6', label: '二(6)', section: 'sec2', num: 6, points: 5,
+        html: `2<span class="bracket">〔</span>${op('−')}( 6${v()} ${op('−')} 3 ) ${op('−')} 5<span class="bracket">〕</span> ${eq()} 8`,
+        answers: ['-1'], displayAnswer: '-1',
+        mistake: '記得由內而外先拆小括號，負號進括號記得變號（負負得正）！',
+        steps: [
+          { title: '標示小括號分配律箭頭', html: `2<span class="bracket">〔</span> ${dSrc('a', '−')}( ${dTgt('a', `6${v()}`)} ${dTgt('a', '− 3')} ) − 5 <span class="bracket">〕</span> ${eq()} 8` },
+          { title: '拆小括號（注意負負得正）', html: `2<span class="bracket">〔</span> <span class="sign-flip">−6${v()}</span> <span class="sign-flip">+ 3</span> − 5 <span class="bracket">〕</span> ${eq()} 8` },
+          { title: '化簡中括號裡面（合併同類項）', html: `2<span class="bracket">〔</span> −6${v()} − 2 <span class="bracket">〕</span> ${eq()} 8` },
+          { title: '標示中括號分配律箭頭', html: `${dSrc('b', '2')}<span class="bracket">〔</span> ${dTgt('b', `−6${v()}`)} ${dTgt('b', '− 2')} <span class="bracket">〕</span> ${eq()} 8` },
+          { title: '拆中括號（每項都要乘）', html: `<span class="sign-flip">−12${v()}</span> <span class="sign-flip">− 4</span> ${eq()} 8` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−12${v()} ${eq()} 8 <span class="move-chip">+4</span> <span class="move-arrow">↷ −4變+4</span>` },
+          { title: '合併同類項', html: `−12${v()} ${eq()} 12` },
+          { title: '等號兩邊同除以 −12', html: `${divFracHtml(`−12${v()}`, '−12')} ${eq()} ${divFracHtml('12', '−12')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">−1</span>` }
+        ]
+      },
+      {
+        id: '2-7', label: '二(7)', section: 'sec2', num: 7, points: 5,
+        html: `11 ${op('−')}<span class="bracket">〔</span>5${v()} ${op('−')} 4( 1 ${op('−')} ${v()} )<span class="bracket">〕</span> ${eq()} ${op('−')}3`,
+        answers: ['2'], displayAnswer: '2',
+        mistake: '記得由內而外先拆小括號，−4 乘以 −x 是 +4x，負負得正別算錯！',
+        steps: [
+          { title: '標示小括號分配律箭頭', html: `11 − <span class="bracket">〔</span> 5${v()} ${dSrc('a', '−4')}( ${dTgt('a', '1')} ${dTgt('a', `− ${v()}`)} ) <span class="bracket">〕</span> ${eq()} −3` },
+          { title: '拆小括號（注意負負得正）', html: `11 − <span class="bracket">〔</span> 5${v()} <span class="sign-flip">− 4</span> <span class="sign-flip">+ 4${v()}</span> <span class="bracket">〕</span> ${eq()} −3` },
+          { title: '化簡中括號裡面（合併同類項）', html: `11 − <span class="bracket">〔</span> 9${v()} − 4 <span class="bracket">〕</span> ${eq()} −3` },
+          { title: '標示中括號分配律箭頭', html: `11 ${dSrc('b', '−')}<span class="bracket">〔</span> ${dTgt('b', `9${v()}`)} ${dTgt('b', '− 4')} <span class="bracket">〕</span> ${eq()} −3` },
+          { title: '拆中括號（注意變號）', html: `11 <span class="sign-flip">− 9${v()}</span> <span class="sign-flip">+ 4</span> ${eq()} −3` },
+          { title: '左邊數字合併', html: `−9${v()} + 15 ${eq()} −3` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−9${v()} ${eq()} −3 <span class="move-chip neg">−15</span> <span class="move-arrow">↷ +15變−15</span>` },
+          { title: '合併同類項', html: `−9${v()} ${eq()} −18` },
+          { title: '等號兩邊同除以 −9', html: `${divFracHtml(`−9${v()}`, '−9')} ${eq()} ${divFracHtml('−18', '−9')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">2</span>` }
+        ]
+      },
+      {
+        id: '2-8', label: '二(8)', section: 'sec2', num: 8, points: 5,
+        html: `${op('−')}4<span class="bracket">〔</span>${op('−')}3${v()} ${op('−')} ( 6 ${op('+')} 2${v()} )<span class="bracket">〕</span> ${eq()} 8${v()}`,
+        answers: ['-2'], displayAnswer: '-2',
+        mistake: '記得由內而外先拆小括號，每一層都要注意負負得正變號！',
+        steps: [
+          { title: '標示小括號分配律箭頭', html: `−4<span class="bracket">〔</span> −3${v()} ${dSrc('a', '−')}( ${dTgt('a', '6')} ${dTgt('a', `+ 2${v()}`)} ) <span class="bracket">〕</span> ${eq()} 8${v()}` },
+          { title: '拆小括號（注意變號）', html: `−4<span class="bracket">〔</span> −3${v()} <span class="sign-flip">− 6</span> <span class="sign-flip">− 2${v()}</span> <span class="bracket">〕</span> ${eq()} 8${v()}` },
+          { title: '化簡中括號裡面（合併同類項）', html: `−4<span class="bracket">〔</span> −5${v()} − 6 <span class="bracket">〕</span> ${eq()} 8${v()}` },
+          { title: '標示中括號分配律箭頭', html: `${dSrc('b', '−4')}<span class="bracket">〔</span> ${dTgt('b', `−5${v()}`)} ${dTgt('b', '− 6')} <span class="bracket">〕</span> ${eq()} 8${v()}` },
+          { title: '拆中括號（注意負負得正）', html: `<span class="sign-flip">20${v()}</span> <span class="sign-flip">+ 24</span> ${eq()} 8${v()}` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `20${v()} <span class="move-chip neg">−8${v()}</span> ${eq()} −24 <span class="move-arrow">↶ 8x變−8x ｜ ↷ +24變−24</span>` },
+          { title: '合併同類項', html: `12${v()} ${eq()} −24` },
+          { title: '等號兩邊同除以 12', html: `${divFracHtml(`12${v()}`, '12')} ${eq()} ${divFracHtml('−24', '12')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">−2</span>` }
+        ]
+      },
+
+      // 三、含分數的一元一次方程式（每題 5 分，共 20 分）
+      {
+        id: '3-1', label: '三(1)', section: 'sec3', num: 1, points: 5,
+        html: `${frac('1', '4')}( ${v()} ${op('−')} 3 ) ${eq()} ${frac('1', '5')}${v()} ${op('+')} 2`,
+        answers: ['55'], displayAnswer: '55',
+        mistake: '去分母同乘最小公倍數 20 時，最容易漏乘右邊沒有分母的常數項「+2」！',
+        steps: [
+          { title: '每一項上方標示同乘 20（去分母）', html: `${lcmItem(20, `${frac('1','4')}(${v()}−3)`)} ${eq()} ${lcmItem(20, `${frac('1','5')}${v()}`)} ${op('+')} ${lcmItem(20, '2', true)}` },
+          { title: '約分並標示分配律箭頭', html: `${dSrc('a', '5')}( ${dTgt('a', v())} ${dTgt('a', '− 3')} ) ${eq()} 4${v()} + 40` },
+          { title: '展開去括號', html: `5${v()} <span class="sign-flip">− 15</span> ${eq()} 4${v()} + 40` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `5${v()} <span class="move-chip neg">−4${v()}</span> ${eq()} 40 <span class="move-chip">+15</span> <span class="move-arrow">↶ 4x變−4x ｜ ↷ −15變+15</span>` },
+          { title: '合併同類項', html: `${v()} ${eq()} <span class="ans-pill">55</span>` }
+        ]
+      },
+      {
+        id: '3-2', label: '三(2)', section: 'sec3', num: 2, points: 5,
+        html: `${frac(`${op('−')}${v()} ${op('−')} 1`, '2')} ${eq()} ${frac(`${v()} ${op('+')} 11`, '3')}`,
+        answers: ['-5'], displayAnswer: '-5',
+        mistake: '去分母約分後，分子有兩項以上一定要加上括號，避免分配律漏乘常數項！',
+        steps: [
+          { title: '等號兩邊同乘最小公倍數 6', html: `${lcmItem(6, frac(`−${v()} − 1`, '2'))} ${eq()} ${lcmItem(6, frac(`${v()} + 11`, '3'))}` },
+          { title: '約分去分母，記得加括號', html: `3( −${v()} − 1 ) ${eq()} 2( ${v()} + 11 )` },
+          { title: '分配律標示箭頭', html: `${dSrc('a', '3')}( ${dTgt('a', `−${v()}`)} ${dTgt('a', '− 1')} ) ${eq()} ${dSrc('b', '2')}( ${dTgt('b', v())} ${dTgt('b', '+ 11')} )` },
+          { title: '展開去括號（每項都要乘）', html: `<span class="sign-flip">−3${v()}</span> <span class="sign-flip">− 3</span> ${eq()} <span class="sign-flip">2${v()}</span> <span class="sign-flip">+ 22</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−3${v()} <span class="move-chip neg">−2${v()}</span> ${eq()} 22 <span class="move-chip">+3</span> <span class="move-arrow">↶ 2x變−2x ｜ ↷ −3變+3</span>` },
+          { title: '合併同類項', html: `−5${v()} ${eq()} 25` },
+          { title: '等號兩邊同除以 −5', html: `${divFracHtml(`−5${v()}`, '−5')} ${eq()} ${divFracHtml('25', '−5')}` },
+          { title: '求解答案', html: `${v()} ${eq()} <span class="ans-pill">−5</span>` }
+        ]
+      },
+      {
+        id: '3-3', label: '三(3)', section: 'sec3', num: 3, points: 5,
+        html: `${frac('1', '8')}( 3 ${op('−')} 5${v()} ) ${eq()} ${op('−')}${frac('1', '12')}( 7${v()} ${op('−')} 1 )`,
+        answers: ['7'], displayAnswer: '7',
+        mistake: '右邊 −1/12 乘以 24 後是「−2」，負號要連同 2 一起分配進括號 (7x − 1)！',
+        steps: [
+          { title: '每一項上方標示同乘 24（去分母）', html: `${lcmItem(24, `${frac('1','8')}(3−5${v()})`)} ${eq()} ${lcmItem(24, `−${frac('1','12')}(7${v()}−1)`)}` },
+          { title: '約分並標示分配律箭頭', html: `${dSrc('a', '3')}( ${dTgt('a', '3')} ${dTgt('a', `− 5${v()}`)} ) ${eq()} ${dSrc('b', '−2')}( ${dTgt('b', `7${v()}`)} ${dTgt('b', '− 1')} )` },
+          { title: '展開去括號（注意右邊負負得正）', html: `9 − 15${v()} ${eq()} −14${v()} <span class="sign-flip">+ 2</span>` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `−15${v()} <span class="move-chip">+14${v()}</span> ${eq()} 2 <span class="move-chip neg">−9</span> <span class="move-arrow">↶ −14x變+14x ｜ ↷ 9變−9</span>` },
+          { title: '合併同類項', html: `−${v()} ${eq()} −7` },
+          { title: '等號兩邊同除以 −1', html: `${divFracHtml(`−${v()}`, '−1')} ${eq()} ${divFracHtml('−7', '−1')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">7</span>` }
+        ]
+      },
+      {
+        id: '3-4', label: '三(4)', section: 'sec3', num: 4, points: 5,
+        html: `${frac(`${v()} − 3`, '3')} ${eq()} ${frac(`${v()} + 2`, '5')} ${op('−')} 3`,
+        answers: ['-12'], displayAnswer: '-12',
+        mistake: '分子記得加上括號保護（如 5(x − 3)），而且最右邊的常數項「−3」絕對不能忘記乘 15！',
+        steps: [
+          { title: '每一項上方標示同乘 15（去分母）', html: `${lcmItem(15, frac(`${v()}−3`, '3'))} ${eq()} ${lcmItem(15, frac(`${v()}+2`, '5'))} ${op('−')} ${lcmItem(15, '3', true)}` },
+          { title: '約分並標示分配律箭頭', html: `${dSrc('a', '5')}( ${dTgt('a', v())} ${dTgt('a', '− 3')} ) ${eq()} ${dSrc('b', '3')}( ${dTgt('b', v())} ${dTgt('b', '+ 2')} ) − 45` },
+          { title: '展開去括號', html: `5${v()} <span class="sign-flip">− 15</span> ${eq()} 3${v()} <span class="sign-flip">+ 6</span> − 45` },
+          { title: '右邊同側合併化簡', html: `5${v()} − 15 ${eq()} 3${v()} − 39` },
+          { title: '移項列式（原位先寫，移項放後面）', html: `5${v()} <span class="move-chip neg">−3${v()}</span> ${eq()} −39 <span class="move-chip">+15</span> <span class="move-arrow">↶ 3x變−3x ｜ ↷ −15變+15</span>` },
+          { title: '合併同類項', html: `2${v()} ${eq()} −24` },
+          { title: '等號兩邊同除以 2', html: `${divFracHtml(`2${v()}`, '2')} ${eq()} ${divFracHtml('−24', '2')}` },
+          { title: '約分求解', html: `${v()} ${eq()} <span class="ans-pill">−12</span>` }
+        ]
+      }
+    ];
+
+    /**
+     * 應用程式狀態
+     */
+    const state = {
+      stage: 'select',
+      wrongIds: new Set(),
+      guideList: [],
+      currentGuideIdx: 0,
+      revealedSteps: {}, // 預設每一題進入時顯示第 1 步
+      completedIds: new Set(),
+      checkInputs: {}
+    };
+
+    // DOM 快取
+    const stageSelect = document.getElementById('stage-select');
+    const stageSummary = document.getElementById('stage-summary');
+    const stageGuide = document.getElementById('stage-guide');
+    const navPill1 = document.getElementById('nav-pill-1');
+    const navPill2 = document.getElementById('nav-pill-2');
+    const navPill3 = document.getElementById('nav-pill-3');
+    const selectorGridContainer = document.getElementById('selector-grid-container');
+    const liveWrongCount = document.getElementById('live-wrong-count');
+    const liveLost = document.getElementById('live-lost');
+    const liveScore = document.getElementById('live-score');
+    const summaryCard = document.getElementById('summary-card');
+    const guideCurrentIdx = document.getElementById('guide-current-idx');
+    const guideTotalCount = document.getElementById('guide-total-count');
+    const guideDoneCount = document.getElementById('guide-done-count');
+    const guideDoneTotal = document.getElementById('guide-done-total');
+    const guideProgressBar = document.getElementById('guide-progress-bar');
+    const guideTabs = document.getElementById('guide-tabs');
+    const guideCard = document.getElementById('guide-card');
+    const guideCompleteCard = document.getElementById('guide-complete-card');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+    }
+
+    /**
+     * 輸入正規化與分數比對
+     */
+    function normalizeInput(str) {
+      if (!str) return '';
+      return str
+        .trim()
+        .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\u3000/g, '')
+        .replace(/[−–—－]/g, '-')
+        .replace(/\s+/g, '');
+    }
+
+    function parseNumberValue(str) {
+      const s = normalizeInput(str);
+      if (!s) return null;
+      if (s.includes('/')) {
+        const parts = s.split('/');
+        if (parts.length !== 2) return null;
+        const num = Number(parts[0]);
+        const den = Number(parts[1]);
+        if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
+        return num / den;
+      }
+      const val = Number(s);
+      return Number.isFinite(val) ? val : null;
+    }
+
+    function checkAnswer(q, userRaw) {
+      const cleaned = normalizeInput(userRaw);
+      if (!cleaned) return false;
+      const userVal = parseNumberValue(cleaned);
+      return q.answers.some(ans => {
+        const ansClean = normalizeInput(ans);
+        if (cleaned === ansClean) return true;
+        const ansVal = parseNumberValue(ansClean);
+        if (userVal !== null && ansVal !== null) {
+          return Math.abs(userVal - ansVal) < 1e-9;
+        }
+        return false;
+      });
+    }
+
+    function getStudentInfoText() {
+      const cls = document.getElementById('input-class').value.trim();
+      const seat = document.getElementById('input-seat').value.trim();
+      const name = document.getElementById('input-name').value.trim();
+      const parts = [];
+      if (cls) parts.push(`${cls} 班`);
+      if (seat) parts.push(`${seat} 號`);
+      if (name) parts.push(name);
+      return parts.join(' ');
+    }
+
+    function computeScore() {
+      let lost = 0;
+      QUESTIONS.forEach(q => {
+        if (state.wrongIds.has(q.id)) lost += q.points;
+      });
+      return { score: Math.max(0, 100 - lost), lost };
+    }
+
+    /**
+     * 切換階段
+     */
+    function setStage(stage) {
+      state.stage = stage;
+      stageSelect.classList.toggle('hidden', stage !== 'select');
+      stageSummary.classList.toggle('hidden', stage !== 'summary');
+      stageGuide.classList.toggle('hidden', stage !== 'guide');
+
+      const activeCls = 'px-2.5 py-1 rounded-full bg-teal-700 text-white transition';
+      const doneCls = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 transition';
+      const idleCls = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-400 transition';
+
+      navPill1.className = stage === 'select' ? activeCls : doneCls;
+      navPill2.className = stage === 'summary' ? activeCls : (stage === 'guide' ? doneCls : idleCls);
+      navPill3.className = stage === 'guide' ? activeCls : idleCls;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 階段一：繪製題號網格
+     */
+    function renderSelectorGrid() {
+      selectorGridContainer.innerHTML = SECTIONS.map(sec => {
+        const qs = QUESTIONS.filter(q => q.section === sec.id);
+        const gridCols = qs.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-5';
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${sec.title}</h2>
+              <span class="text-xs font-semibold text-slate-500">${sec.subtitle}</span>
+            </div>
+            <div class="grid ${gridCols} gap-2.5">
+              ${qs.map(q => {
+                const isWrong = state.wrongIds.has(q.id);
+                const btnCls = isWrong
+                  ? 'bg-orange-500 border-orange-600 text-white shadow-md shadow-orange-200'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-400 hover:bg-teal-50/40';
+                const subCls = isWrong ? 'text-orange-100' : 'text-slate-400';
+                return `
+                  <button
+                    type="button"
+                    data-toggle-qid="${q.id}"
+                    class="p-3 rounded-2xl border-2 transition cursor-pointer flex flex-col items-center justify-center gap-0.5 active:scale-95 ${btnCls}"
+                  >
+                    <span class="text-base font-extrabold tracking-tight">${q.label}</span>
+                    <span class="text-[11px] font-semibold ${subCls}">${q.points} 分 ${isWrong ? '· 錯' : ''}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-toggle-qid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.toggleQid;
+          if (state.wrongIds.has(qid)) {
+            state.wrongIds.delete(qid);
+          } else {
+            state.wrongIds.add(qid);
+          }
+          updateLiveStats();
+          renderSelectorGrid();
+        });
+      });
+    }
+
+    function updateLiveStats() {
+      const { score, lost } = computeScore();
+      liveWrongCount.textContent = state.wrongIds.size;
+      liveLost.textContent = lost;
+      liveScore.textContent = score;
+    }
+
+    /**
+     * 階段二：繪製成績摘要卡
+     */
+    function renderSummary() {
+      const { score } = computeScore();
+      const wrongList = QUESTIONS.filter(q => state.wrongIds.has(q.id));
+      const studentInfo = getStudentInfoText();
+
+      if (wrongList.length === 0) {
+        summaryCard.innerHTML = `
+          <div class="text-6xl">🏆</div>
+          ${studentInfo ? `<div class="inline-block px-3.5 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold">${studentInfo}</div>` : ''}
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">恭喜滿分 100 分！</h2>
+          <p class="text-slate-500 text-sm sm:text-base max-w-md mx-auto">
+            你全部 22 題都答對了，不需要進行訂正！觀念非常扎實，繼續保持喔。
+          </p>
+          <div class="pt-3 flex justify-center">
+            <button id="btn-summary-back" type="button" class="px-6 py-3 text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-2xl transition cursor-pointer">
+              ← 返回重新勾選
+            </button>
+          </div>
+        `;
+        document.getElementById('btn-summary-back').addEventListener('click', () => setStage('select'));
+        return;
+      }
+
+      const secStatsHtml = SECTIONS.map(sec => {
+        const secAll = QUESTIONS.filter(q => q.section === sec.id);
+        const secMax = secAll.reduce((sum, q) => sum + q.points, 0);
+        const secWrong = wrongList.filter(q => q.section === sec.id);
+        const lost = secWrong.reduce((sum, q) => sum + q.points, 0);
+        const got = secMax - lost;
+        return `
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 text-left">
+            <div class="text-xs font-bold text-slate-500 truncate">${sec.title}</div>
+            <div class="mt-1.5 flex items-baseline justify-between">
+              <span class="text-base font-extrabold text-slate-800">${got} <span class="text-xs font-semibold text-slate-400">/ ${secMax} 分</span></span>
+              <span class="text-xs font-bold ${secWrong.length > 0 ? 'text-orange-600' : 'text-emerald-600'}">
+                錯 ${secWrong.length} 題 (−${lost})
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      summaryCard.innerHTML = `
+        ${studentInfo ? `<div class="inline-block px-3.5 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold">${studentInfo}</div>` : ''}
+        <div class="space-y-1">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">測驗成績結算</div>
+          <div class="flex items-baseline justify-center gap-1.5">
+            <span class="text-6xl font-extrabold text-slate-900 leading-none">${score}</span>
+            <span class="text-lg font-bold text-slate-400">/ 100 分</span>
+          </div>
+          <p class="text-sm text-slate-500 pt-1">
+            共有 <strong class="text-orange-600">${wrongList.length} 題</strong> 需要訂正，我們一題一題把觀念補起來！
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          ${secStatsHtml}
+        </div>
+
+        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-4 text-left">
+          <div class="text-xs font-bold text-orange-800 mb-2">待訂正題號清單：</div>
+          <div class="flex flex-wrap gap-2">
+            ${wrongList.map(q => `
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-xs font-extrabold">
+                ${q.label}（${q.points}分）
+              </span>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btn-summary-back" type="button" class="w-full sm:w-auto px-5 py-3 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-2xl transition cursor-pointer">
+            ← 返回修改題號
+          </button>
+          <button id="btn-start-guide" type="button" class="w-full sm:w-auto px-8 py-3.5 text-base font-extrabold text-white bg-teal-700 hover:bg-teal-800 shadow-lg shadow-teal-200 rounded-2xl transition cursor-pointer">
+            開始逐題訂正 →
+          </button>
+        </div>
+      `;
+
+      document.getElementById('btn-summary-back').addEventListener('click', () => setStage('select'));
+      document.getElementById('btn-start-guide').addEventListener('click', () => {
+        state.guideList = wrongList;
+        state.currentGuideIdx = 0;
+        state.revealedSteps = {};
+        state.completedIds = new Set();
+        state.checkInputs = {};
+        guideCompleteCard.classList.add('hidden');
+        guideCard.classList.remove('hidden');
+        renderGuide();
+        setStage('guide');
+      });
+    }
+
+    /**
+     * 階段三：繪製一步一步訂正導引（預設顯示第 1 步）
+     */
+    function renderGuide() {
+      const total = state.guideList.length;
+      const done = state.completedIds.size;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      guideCurrentIdx.textContent = state.currentGuideIdx + 1;
+      guideTotalCount.textContent = total;
+      guideDoneCount.textContent = done;
+      guideDoneTotal.textContent = total;
+      guideProgressBar.style.width = `${pct}%`;
+
+      guideTabs.innerHTML = state.guideList.map((q, idx) => {
+        const isCurrent = idx === state.currentGuideIdx;
+        const isDone = state.completedIds.has(q.id);
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+        if (isCurrent) {
+          cls = 'bg-teal-700 text-white border-teal-700 shadow-sm';
+        } else if (isDone) {
+          cls = 'bg-emerald-50 text-emerald-700 border-emerald-300';
+        }
+        return `
+          <button
+            type="button"
+            data-guide-idx="${idx}"
+            class="px-3 py-1.5 rounded-xl border text-xs font-extrabold whitespace-nowrap transition cursor-pointer flex items-center gap-1 ${cls}"
+          >
+            ${isDone ? '<span>✅</span>' : ''}
+            <span>${q.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-guide-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentGuideIdx = Number(btn.dataset.guideIdx);
+          guideCompleteCard.classList.add('hidden');
+          guideCard.classList.remove('hidden');
+          renderGuide();
+        });
+      });
+
+      const q = state.guideList[state.currentGuideIdx];
+      if (!q) return;
+
+      const totalSteps = q.steps.length;
+      // 預設只顯示第 1 步
+      if (state.revealedSteps[q.id] === undefined) {
+        state.revealedSteps[q.id] = 1;
+      }
+      const shownCount = state.revealedSteps[q.id];
+      const allShown = shownCount >= totalSteps;
+      const isDone = state.completedIds.has(q.id);
+      const savedInput = state.checkInputs[q.id] || '';
+      const hasNextQuestion = state.currentGuideIdx < total - 1;
+
+      const stepsHtml = q.steps.slice(0, shownCount).map((st, idx) => `
+        <div class="step-card">
+          <div class="step-label">
+            <span class="step-num-badge">${idx + 1}</span>
+            <span>${st.title}</span>
+          </div>
+          <div class="step-math-wrap">
+            <div class="step-math">${st.html}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const selfCheckHtml = allShown ? `
+        <div class="pt-4 border-t border-slate-200/80 space-y-3">
+          <div class="text-sm font-extrabold text-slate-800">✍️ 訂正自我檢核：請自己輸入一次正確答案</div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-2xl px-4 py-2.5 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-600 focus-within:bg-white">
+              <span class="math-var text-lg text-slate-700">x</span>
+              <span class="font-bold text-slate-500">=</span>
+              <input
+                id="guide-check-input"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                value="${savedInput.replace(/"/g, '&quot;')}"
+                placeholder="輸入整數或分數（如 4/3）"
+                ${isDone ? 'disabled' : ''}
+                class="flex-1 min-w-0 bg-transparent text-base font-bold text-slate-900 focus:outline-none disabled:text-emerald-700"
+              />
+            </div>
+            <button
+              id="btn-check-answer"
+              type="button"
+              ${isDone ? 'disabled' : ''}
+              class="px-6 py-3 text-sm font-extrabold text-white bg-teal-700 hover:bg-teal-800 disabled:bg-emerald-500 rounded-2xl transition cursor-pointer whitespace-nowrap"
+            >
+              ${isDone ? '✅ 已答對' : '確認訂正'}
+            </button>
+          </div>
+          <div id="guide-check-feedback" class="text-xs sm:text-sm font-semibold hidden"></div>
+        </div>
+      ` : '';
+
+      guideCard.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 text-sm font-extrabold">
+              ${q.label}
+            </span>
+            <span class="text-xs font-bold text-slate-400">配分 ${q.points} 分</span>
+          </div>
+          ${isDone
+            ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">✅ 已訂正完成</span>`
+            : `<span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold">訂正中</span>`
+          }
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 flex items-center justify-center overflow-x-auto min-h-[84px]">
+          <div class="math-expr">${q.html}</div>
+        </div>
+
+        <div class="mistake-box">
+          <strong>⚠️ 最容易錯的地方：</strong>${q.mistake}
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-500">
+              解題導引（已顯示 ${shownCount} / ${totalSteps} 步）
+            </div>
+            ${!allShown ? `
+              <button id="btn-show-all-steps" type="button" class="text-xs font-bold text-teal-700 hover:text-teal-900 underline underline-offset-2 cursor-pointer">
+                一次展開全部
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="space-y-2.5">
+            ${stepsHtml}
+          </div>
+
+          ${!allShown ? `
+            <button id="btn-next-step" type="button" class="w-full py-3.5 px-5 text-sm sm:text-base font-extrabold text-white bg-teal-600 hover:bg-teal-700 active:scale-[0.99] shadow-md shadow-teal-100 rounded-2xl transition cursor-pointer">
+              下一步導引（步驟 ${shownCount + 1} / ${totalSteps}） →
+            </button>
+          ` : ''}
+        </div>
+
+        ${selfCheckHtml}
+
+        <div class="pt-2 flex items-center justify-between gap-3">
+          <button
+            id="btn-prev-q"
+            type="button"
+            ${state.currentGuideIdx === 0 ? 'disabled' : ''}
+            class="px-4 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-xl transition cursor-pointer"
+          >
+            ← 上一題
+          </button>
+
+          ${hasNextQuestion ? `
+            <button
+              id="btn-next-q"
+              type="button"
+              class="px-5 py-2.5 text-sm font-extrabold text-white bg-slate-800 hover:bg-slate-900 rounded-xl transition cursor-pointer"
+            >
+              前往下一題 →
+            </button>
+          ` : `
+            <button
+              id="btn-finish-check"
+              type="button"
+              class="px-5 py-2.5 text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition cursor-pointer"
+            >
+              查看完成總結 🎉
+            </button>
+          `}
+        </div>
+      `;
+
+      // 每次渲染後精準計算並繪製動態 SVG 分配律弧形箭頭
+      requestAnimationFrame(() => drawDistArrows(guideCard));
+
+      const btnNextStep = document.getElementById('btn-next-step');
+      if (btnNextStep) {
+        btnNextStep.addEventListener('click', () => {
+          state.revealedSteps[q.id] = shownCount + 1;
+          renderGuide();
+        });
+      }
+
+      const btnShowAllSteps = document.getElementById('btn-show-all-steps');
+      if (btnShowAllSteps) {
+        btnShowAllSteps.addEventListener('click', () => {
+          state.revealedSteps[q.id] = totalSteps;
+          renderGuide();
+        });
+      }
+
+      const checkInput = document.getElementById('guide-check-input');
+      const feedbackEl = document.getElementById('guide-check-feedback');
+      if (checkInput) {
+        checkInput.addEventListener('input', (e) => {
+          state.checkInputs[q.id] = e.target.value;
+        });
+        checkInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !isDone) {
+            document.getElementById('btn-check-answer').click();
+          }
+        });
+
+        document.getElementById('btn-check-answer').addEventListener('click', () => {
+          const val = checkInput.value;
+          state.checkInputs[q.id] = val;
+          if (!normalizeInput(val)) {
+            feedbackEl.textContent = '請先輸入答案再點擊「確認訂正」喔！';
+            feedbackEl.className = 'text-xs sm:text-sm font-semibold text-amber-600 block';
+            return;
+          }
+          if (checkAnswer(q, val)) {
+            state.completedIds.add(q.id);
+            showToast(`✅ ${q.label} 訂正正確！`);
+            if (state.completedIds.size === state.guideList.length) {
+              showCompleteScreen();
+            } else {
+              renderGuide();
+            }
+          } else {
+            feedbackEl.textContent = `再檢查一下符號或約分喔！提示：標準答案是 ${q.displayAnswer}`;
+            feedbackEl.className = 'text-xs sm:text-sm font-semibold text-rose-600 block';
+          }
+        });
+      }
+
+      document.getElementById('btn-prev-q').addEventListener('click', () => {
+        if (state.currentGuideIdx > 0) {
+          state.currentGuideIdx--;
+          renderGuide();
+        }
+      });
+
+      const btnNextQ = document.getElementById('btn-next-q');
+      if (btnNextQ) {
+        btnNextQ.addEventListener('click', () => {
+          state.currentGuideIdx++;
+          renderGuide();
+        });
+      }
+
+      const btnFinishCheck = document.getElementById('btn-finish-check');
+      if (btnFinishCheck) {
+        btnFinishCheck.addEventListener('click', () => {
+          showCompleteScreen();
+        });
+      }
+    }
+
+    /**
+     * 顯示全部訂正完成總結卡
+     */
+    function showCompleteScreen() {
+      const studentInfo = getStudentInfoText();
+      const { score } = computeScore();
+      document.getElementById('complete-student-info').textContent = studentInfo || '表現非常棒！';
+      document.getElementById('complete-score').textContent = score;
+      document.getElementById('complete-fixed-count').textContent = `${state.completedIds.size} / ${state.guideList.length}`;
+      guideCard.classList.add('hidden');
+      guideCompleteCard.classList.remove('hidden');
+
+      const total = state.guideList.length;
+      const done = state.completedIds.size;
+      guideDoneCount.textContent = done;
+      guideProgressBar.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
+    }
+
+    // 視窗大小改變時重新繪製 SVG 分配律箭頭，確保絕不跑位
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.stage === 'guide') {
+          drawDistArrows(guideCard);
+        }
+      }, 100);
+    });
+
+    // 綁定全域按鈕
+    document.getElementById('btn-clear-wrong').addEventListener('click', () => {
+      state.wrongIds.clear();
+      updateLiveStats();
+      renderSelectorGrid();
+      showToast('已設為全不選（預估 100 分）');
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      state.wrongIds.clear();
+      document.getElementById('input-class').value = '';
+      document.getElementById('input-seat').value = '';
+      document.getElementById('input-name').value = '';
+      updateLiveStats();
+      renderSelectorGrid();
+      showToast('已全部清空');
+    });
+
+    document.getElementById('btn-to-summary').addEventListener('click', () => {
+      renderSummary();
+      setStage('summary');
+    });
+
+    document.getElementById('btn-back-to-summary').addEventListener('click', () => {
+      renderSummary();
+      setStage('summary');
+    });
+
+    document.getElementById('btn-review-again').addEventListener('click', () => {
+      guideCompleteCard.classList.add('hidden');
+      guideCard.classList.remove('hidden');
+      renderGuide();
+    });
+
+    document.getElementById('btn-restart-all').addEventListener('click', () => {
+      setStage('select');
+    });
+
+    // 初始化
+    updateLiveStats();
+    renderSelectorGrid();
+  </script>
+</body>
+</html>
